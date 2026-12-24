@@ -53,22 +53,27 @@ def save_to_hdf5(
             grp.attrs["name"] = str(row["name"])
             grp.attrs["url"] = str(row["url"])
             grp.attrs["created_at"] = timestamp
+            grp.attrs["last_updated"] = timestamp
 
-            grp.create_dataset(
+            ts_ds = grp.create_dataset(
                 "timestamps",
                 data=[timestamp.encode("utf-8")],
                 maxshape=(None,),
                 dtype="S20",
             )
+            ts_ds.attrs["format"] = "YYYY-MM-DD HH:MM"
+
             for metric, value in values.items():
                 metric_number = metric.rsplit("_", 1)[1]
-                grp.attrs[f"{metric}_unit"] = str(row[f"unit_{metric_number}"])
-                grp.create_dataset(
+                unit_str = str(row[f"unit_{metric_number}"])
+                grp.attrs[f"{metric}_unit"] = unit_str
+                ds = grp.create_dataset(
                     f"{metric}_values",
                     data=[value],
                     maxshape=(None,),
                     dtype="float64",
                 )
+                ds.attrs["unit"] = unit_str
         else:
             grp = f[sid]
             n = len(grp["timestamps"])
@@ -77,10 +82,15 @@ def save_to_hdf5(
                 return False
             grp["timestamps"].resize((n + 1,))
             grp["timestamps"][n] = timestamp.encode("utf-8")
+            grp.attrs["last_updated"] = timestamp
             for metric, value in values.items():
+                metric_number = metric.rsplit("_", 1)[1]
+                unit_str = str(row[f"unit_{metric_number}"])
                 dataset = grp[f"{metric}_values"]
                 dataset.resize((n + 1,))
                 dataset[n] = value
+                if "unit" not in dataset.attrs:
+                    dataset.attrs["unit"] = unit_str
     return True
 
 
