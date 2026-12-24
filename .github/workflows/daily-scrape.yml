@@ -1,0 +1,42 @@
+name: Daily scrape
+
+on:
+  schedule:
+    - cron: "15 11 * * *"
+      timezone: "Europe/Brussels"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Brussels
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Run scraper
+        run: python scrapper.py | tee scrape.log
+
+      - name: Save new data to the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add observed_risk_data.h5
+          if git diff --cached --quiet; then
+            echo "No new data"
+          else
+            git commit -m "Data: $(date +%F)"
+            git push
+          fi
+
+      - name: Fail if any source had an error
+        run: "! grep -F '[ERROR]' scrape.log"
