@@ -1,0 +1,4 @@
+source_id,name,url,metric_1_regex,metric_2_regex,unit_1,unit_2
+knmi_obs_debilt,KNMI Netherlands (De Bilt Actuals),https://www.knmi.nl/nederland-nu/weer/waarnemingen,De Bilt\s+[^\d-]*(-?\d+(?:\.\d+)?),"De Bilt\s+[^\n]+?\s+(\d{1,3})\s+\d{4,5}\s+\d{3,4}(?:\.\d+)?",degC,km/h
+kmi_uccle_obs,KMI Belgium (Uccle Official Observations),https://www.meteo.be/resources/climatology/uccle_month/Uccle_observations.txt,^\s*\d{2}-\d{2}-\d{4}\s+-?\d+(?:\.\d+)?\s+(-?\d+(?:\.\d+)?)\s+-?\d+(?:\.\d+)?\s+\d+(?:\.\d+)?,^\s*\d{2}-\d{2}-\d{4}\s+-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s+(\d+(?:\.\d+)?),degC,mm
+pegel_rhein_kaub,WSV Pegelonline (Rhein Kaub Actuals),https://www.pegelonline.wsv.de/gast/stammdaten?pegelnr=25700100,"Wasserstand\s+(\d{2,4})\s*cm","Abfluss\s+(\d{1,4})\s*m³/s",cm,m3/s
