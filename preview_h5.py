@@ -11,11 +11,14 @@ with h5py.File(h5_path, "r") as f:
         print(f"\nGroup: /{group_name}")
 
         for key, value in grp.attrs.items():
-            print(f"  [Attr] {key}: {value}")
+            print(f"  [Group Attr] {key}: {value}")
 
         columns = {}
         for name, ds in grp.items():
-            print(f"  [Dataset] {name} | shape={ds.shape}, dtype={ds.dtype}")
+            attrs_str = ", ".join(f"{k}={v}" for k, v in ds.attrs.items())
+            attr_suffix = f" | attrs: {{{attrs_str}}}" if attrs_str else ""
+            print(f"  [Dataset] {name} | shape={ds.shape}, dtype={ds.dtype}{attr_suffix}")
+
             data = ds[:]
             if name == "timestamps":
                 data = [x.decode("utf-8") for x in data]
