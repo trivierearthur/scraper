@@ -128,12 +128,13 @@ def create_time_series_plot(datasets: dict) -> None:
 
     # Panel 3: Rhine River Water Level & Discharge (Germany WSV)
     ax3 = axes[2]
+    ax3_discharge = ax3.twinx()
     river_key = (
         "pegel_rhein_kaub" if "pegel_rhein_kaub" in datasets else "pegel_rhein_koblenz"
     )
     if river_key in datasets:
         d_riv = datasets[river_key]["df"]
-        ax3.plot(
+        water_line, = ax3.plot(
             d_riv["timestamp"],
             d_riv["metric_1"],
             marker="D",
@@ -144,14 +145,30 @@ def create_time_series_plot(datasets: dict) -> None:
         ax3.fill_between(
             d_riv["timestamp"], d_riv["metric_1"], alpha=0.15, color="#9467bd"
         )
-    ax3.set_ylabel("Water Level (cm)", fontweight="bold")
+        discharge_line, = ax3_discharge.plot(
+            d_riv["timestamp"],
+            d_riv["metric_2"],
+            marker="^",
+            linestyle="--",
+            linewidth=2,
+            color="#8c564b",
+            label=f"{datasets[river_key]['name']} Discharge (m³/s)",
+        )
+        ax3.legend(
+            [water_line, discharge_line],
+            [water_line.get_label(), discharge_line.get_label()],
+            loc="best",
+            frameon=True,
+        )
+    ax3.set_ylabel("Water Level (cm)", fontweight="bold", color="#9467bd")
+    ax3_discharge.set_ylabel("Discharge (m³/s)", fontweight="bold", color="#8c564b")
+    ax3_discharge.grid(False)
     ax3.set_xlabel("Observation Date", fontweight="bold")
     ax3.set_title(
-        "3. Hydrological Flood Indicator (Rhine Basin Downstream Surge Risk)",
+        "3. Hydrological Indicator (Rhine Water Level & Discharge)",
         loc="left",
         fontsize=11,
     )
-    ax3.legend(loc="best", frameon=True)
 
     # Format x-axis dates cleanly: one tick per day
     ax3.xaxis.set_major_locator(mdates.DayLocator())
